@@ -11,6 +11,7 @@ import dev.nextftc.hardware.sensors.colors.ColorSpace
 import dev.nextftc.hardware.sensors.colors.NextColor
 import dev.nextftc.robot.Mechanism
 import dev.nextftc.robot.Telemetry
+import dev.nextftc.robot.triggers.Trigger
 import dev.nextftc.units.Degrees
 import dev.nextftc.units.Rotations
 import dev.nextftc.units.radians
@@ -49,6 +50,7 @@ class Transfer : Mechanism {
     val sensor = NextColorDistanceSensor("ColorSensor")
     val positionController = PIDFController(0.01641,0.0,0.00058,0.0)
     var desiredPosition = 0.0
+    val index = Array(5) { i -> ""}
 
 
     constructor() {
@@ -57,31 +59,57 @@ class Transfer : Mechanism {
         positionController.setOutputBounds(-0.3, 0.3);
     }
 
-    var detecting = true;
 
     val balls = mutableListOf(BallState.YELLOW, BallState.YELLOW, BallState.YELLOW, BallState.YELLOW)
 
+    fun <T> Array<T>.shiftRight(positions: Int, fillValue: T) {
+        if (isEmpty() || positions <= 0) return
+        val shift = positions.coerceAtMost(size)
+
+        copyInto(destination = this, destinationOffset = shift, startIndex = 0, endIndex = size - shift)
+        fill(fillValue, fromIndex = 0, toIndex = shift)
+    }
 
 
-    override val defaultCommand: Command = infinite {
-        val packet = TelemetryPacket()
-        sensor.update()
-        packet.put("Sensor Hue", sensor.hue)
-        packet.put("Sensor Saturation", sensor.saturation)
-        packet.put("Sensor Value", sensor.value)
-        packet.put("Color Detected", sensor.color)
-        if (sensor.isColor(yellow)||sensor.isColor(red)||sensor.isColor(blue)) {
-            packet.put("Is Turning?", "Yup!")
-            turnTransfer()
-        } else {
-            packet.put("Is Turning?", "Nope!")
+//    override val defaultCommand: Command = infinite {
+//        val packet = TelemetryPacket()
+//        sensor.update()
+//        packet.put("Sensor Hue", sensor.hue)
+//        packet.put("Sensor Saturation", sensor.saturation)
+//        packet.put("Sensor Value", sensor.value)
+//        packet.put("Color Detected", sensor.color)
+//        detectingBalls.onTrue(turnTransfer())
+//        if (sensor.isColor(yellow)||sensor.isColor(red)||sensor.isColor(blue)) {
+//            packet.put("Is Turning?", "Yup!")
+//        } else {
+//            packet.put("Is Turning?", "Nope!")
+//        }
+//        FtcDashboard.getInstance().sendTelemetryPacket(packet)
+//    }
+
+    override val defaultCommand: Command = coroutine {
+        while (true) {
+            val packet = TelemetryPacket()
+            sensor.update()
+            packet.put("Sensor Hue", sensor.hue)
+            packet.put("Sensor Saturation", sensor.saturation)
+            packet.put("Sensor Value", sensor.value)
+            packet.put("Color Detected", sensor.color)
+            if (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue) && index[4]=="") {
+                packet.put("Is Turning?", "Yup!")
+                FtcDashboard.getInstance().sendTelemetryPacket(packet)
+                index.shiftRight(1, "")
+                await(turnTransfer())
+                index[0] = sensor.color.toString()
+            } else {
+                packet.put("Is Turning?", "Nope!")
+                FtcDashboard.getInstance().sendTelemetryPacket(packet)
+            }
         }
-        FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
 
 
     fun turnTransfer() = coroutine {
-        detecting = false
         desiredPosition += (530/4)
 
 
