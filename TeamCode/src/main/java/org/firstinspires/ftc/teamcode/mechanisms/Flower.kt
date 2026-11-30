@@ -3,13 +3,13 @@ package org.firstinspires.ftc.teamcode.mechanisms
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
 
-val LEFT_POS = doubleArrayOf(0.0, 0.25)
-val RIGHT_POS = doubleArrayOf(0.0, 0.25)
+val LEFT_POS = doubleArrayOf(0.0, 0.666667)
+val RIGHT_POS = doubleArrayOf(0.444444, 0.011111)
 
-class Flower : Mechanism {
+class Arm : Mechanism {
 
-    val leftServo = NextServo("flowerLeft")
-    val rightServo = NextServo("flowerRight")
+    val leftServo = NextServo("armLeft")
+    val rightServo = NextServo("armRight")
 
     var down : Boolean = false
 
@@ -19,7 +19,7 @@ class Flower : Mechanism {
         rightServo.position = RIGHT_POS[set]
     }
 
-    fun turnFlower(position: Double) =
+    fun turnArm(position: Double) =
         instant {
             leftServo.position = position
             rightServo.position = position
