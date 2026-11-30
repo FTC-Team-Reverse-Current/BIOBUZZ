@@ -3,8 +3,8 @@ package org.firstinspires.ftc.teamcode.mechanisms
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
 
-val LEFT_POS = doubleArrayOf(0.0, 0.666667)
-val RIGHT_POS = doubleArrayOf(0.444444, 0.011111)
+val LEFT_POS = doubleArrayOf(0.222222, 0.555556)
+val RIGHT_POS = doubleArrayOf(0.444444, 0.0116667)
 
 class Arm : Mechanism {
 
