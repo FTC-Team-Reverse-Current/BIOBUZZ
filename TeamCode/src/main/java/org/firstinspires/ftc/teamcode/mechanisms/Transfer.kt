@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.pedropathing.ivy.Command
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.hardware.sensors.NextColorDistanceSensor
+import dev.nextftc.hardware.sensors.NextDigitalSensor
 import dev.nextftc.hardware.sensors.colors.ColorProfile
 import dev.nextftc.hardware.sensors.colors.ColorSpace
 import dev.nextftc.hardware.sensors.colors.NextColor
@@ -46,6 +47,7 @@ enum class BallState(val color: ColorProfile) {
 class Transfer : Mechanism {
 
     val transferMotor = NextMotor("TransferMotor", Rotations.of(1/530.0), cacheTolerance = 0.01);
+    val transferSwitch = NextDigitalSensor("TransferSwitch")
 
     val sensor = NextColorDistanceSensor("ColorSensor")
     val positionController = PIDFController(0.01641,0.0,0.00058,0.0)
@@ -130,6 +132,24 @@ class Transfer : Mechanism {
             yield()
         }
         transferMotor.throttle = 0.0;
+    }
+
+    fun magneticTurnTransfer() = coroutine {
+        var desiredFinalState = 0.0
+        transferMotor.throttle = 0.5
+        while (desiredFinalState == 0.0) {
+            if (transferSwitch.isTriggered) {
+                desiredFinalState = transferMotor.encoderPosition.into(Rotations) * 530
+            }
+        }
+
+        while (abs((transferMotor.encoderPosition.magnitude * 530) - desiredFinalState) >= 2) {
+            val output: Double = positionController.calculate(
+                desiredPosition, transferMotor.encoderPosition.into(Rotations) * 530
+            )
+
+            transferMotor.throttle = -output
+        }
     }
 
     fun transferShoot() = infinite {

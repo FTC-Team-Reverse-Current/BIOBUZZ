@@ -89,7 +89,7 @@ class NewTele(
         driver.y.onTrue(robot.resetPos())
 
         aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shoot()).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
-        aux.b.whileTrue(robot.transfer.turnTransfer())
+        aux.b.whileTrue(robot.transfer.magneticTurnTransfer())
         aux.y.whileTrue(robot.transfer.dumpSingle())
         aux.a.whileTrue(robot.turret.autoAim())
 
