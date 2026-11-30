@@ -88,7 +88,7 @@ class NewTele(
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
 
-        aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shoot()).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
+        aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.pulseShoot()).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
         aux.b.onTrue(robot.transfer.turnTransfer())
         aux.y.onTrue(robot.transfer.dumpSingle())
         aux.a.whileTrue(robot.turret.autoAim())

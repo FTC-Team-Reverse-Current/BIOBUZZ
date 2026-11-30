@@ -75,6 +75,13 @@ class BiobuzzBot : NextRobot {
         await(transfer.transferShoot())
     }.setInterruptedBehavior(InterruptedBehavior.END)
 
+    fun pulseShoot() = command {
+        fork(shooter.pidShoot())
+        if ( abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM() ) <= 50) {
+            await(transfer.turnTransfer())
+        }
+    }
+
     fun resetPos() = command {
         pedro.follower.setPose(DEFAULT_POS)
     }
