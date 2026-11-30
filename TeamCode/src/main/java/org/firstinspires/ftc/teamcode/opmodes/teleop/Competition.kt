@@ -91,7 +91,12 @@ class NewTele(
         aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shoot()).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
         aux.b.onTrue(robot.transfer.turnTransfer())
         aux.y.onTrue(robot.transfer.dumpSingle())
-        aux.a.whileTrue(robot.turret.turretGoto(180.0))
+        aux.a.whileTrue(robot.turret.autoAim())
+
+        aux.dpadLeft.onTrue(robot.turret.setSizeState(SizeState.NECTAR))
+        aux.dpadRight.onTrue(robot.turret.setSizeState(SizeState.POLLEN))
+        aux.dpadUp.onTrue(robot.shooter.increaseRPM())
+        aux.dpadDown.onTrue(robot.shooter.decreaseRPM())
 
         aux.leftStickX.isBetween(ANALOG_POS_RANGE).whileTrue(
             robot.turret.turnTurret {

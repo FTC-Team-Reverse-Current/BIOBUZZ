@@ -71,7 +71,7 @@ class Turret : Mechanism {
 
     var sizeState: SizeState = SizeState.POLLEN
 
-    override var defaultCommand: Command = infinite {
+    fun autoAim() = infinite {
         val packet = TelemetryPacket()
         val pose = poseFunction()
 
@@ -85,7 +85,7 @@ class Turret : Mechanism {
         val dy = -(closest.pos.y() - pose.y())
 
         // Remember X and Y are flipped, so you need to swap them
-        val fieldRelativeAngle = atan2(dx, dy)
+        val fieldRelativeAngle = atan2(-dx, dy)
         packet.put("Field Relative Angle", fieldRelativeAngle)
 
         val heading = pose.heading()

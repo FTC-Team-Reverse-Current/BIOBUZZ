@@ -17,7 +17,7 @@ import kotlin.math.abs
 
 class Shooter : Mechanism {
     val shooterMotor = NextMotor("ShooterMotor", Rotations.of(1/28.0))
-    val shooterController = PIDFController(0.02876, 0.0, 0.00077, 0.000642)
+    val shooterController = PIDFController(0.02037, 0.0, 0.00090, 0.000661)
     var rpm = 3500;
     val getRPM = { rpm }
 
@@ -58,10 +58,10 @@ class Shooter : Mechanism {
         }
 
     fun increaseRPM() = instant{
-        rpm += 50
+        rpm += 25
     }
 
     fun decreaseRPM() = instant{
-        rpm -= 50
+        rpm -= 25
     }
 }
