@@ -85,36 +85,35 @@ class Transfer : Mechanism {
         fill(fillValue, fromIndex = 0, toIndex = shift)
     }
 
-
-//    override val defaultCommand: Command = infinite {
-//        val packet = TelemetryPacket()
-//        sensor.update()
-//        packet.put("Sensor Hue", sensor.hue)
-//        packet.put("Sensor Saturation", sensor.saturation)
-//        packet.put("Sensor Value", sensor.value)
-//        packet.put("Color Detected", sensor.color)
-//        detectingBalls.onTrue(turnTransfer())
-//        if (sensor.isColor(yellow)||sensor.isColor(red)||sensor.isColor(blue)) {
-//            packet.put("Is Turning?", "Yup!")
-//        } else {
-//            packet.put("Is Turning?", "Nope!")
-//        }
-//        FtcDashboard.getInstance().sendTelemetryPacket(packet)
-//    }
-
-    override val defaultCommand: Command = coroutine {
+    override val defaultCommand: Command = infinite {
         val packet = TelemetryPacket()
         sensor.update()
         packet.put("Sensor Hue", sensor.hue)
         packet.put("Sensor Saturation", sensor.saturation)
         packet.put("Sensor Value", sensor.value)
         packet.put("Color Detected", sensor.color)
-        if (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue) && index[4]=="") {
-            index.shiftRight(1, "")
-            await(turnTransfer())
-            index[0] = sensor.color.toString()
+        if (sensor.isColor(yellow)||sensor.isColor(red)||sensor.isColor(blue)) {
+            packet.put("Is Turning?", "Yup!")
+            turnTransfer().schedule()
+        } else {
+            packet.put("Is Turning?", "Nope!")
         }
+        FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
+
+//    override val defaultCommand: Command = coroutine {
+//        val packet = TelemetryPacket()
+//        sensor.update()
+//        packet.put("Sensor Hue", sensor.hue)
+//        packet.put("Sensor Saturation", sensor.saturation)
+//        packet.put("Sensor Value", sensor.value)
+//        packet.put("Color Detected", sensor.color)
+//        if (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue) && index[4]=="") {
+//            index.shiftRight(1, "")
+//            await(turnTransfer())
+//            index[0] = sensor.color.toString()
+//        }
+//    }
 
     fun turnTransfer() = coroutine {
         desiredPosition += (530/4)
