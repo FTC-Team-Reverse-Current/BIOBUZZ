@@ -4,6 +4,8 @@ import com.aaravdhawan25.pidautotuner.PIDFController
 import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.pedropathing.ivy.Command
+import com.qualcomm.robotcore.hardware.DigitalChannel
+import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.hardware.sensors.NextColorDistanceSensor
 import dev.nextftc.hardware.sensors.NextDigitalSensor
@@ -47,7 +49,10 @@ enum class BallState(val color: ColorProfile) {
 class Transfer : Mechanism {
 
     val transferMotor = NextMotor("TransferMotor", Rotations.of(1/530.0), cacheTolerance = 0.01);
-    val transferSwitch = NextDigitalSensor("TransferSwitch")
+    val transferSwitch = NextDigitalSensor(
+        initializer = { hardwareMap.get(DigitalChannel::class.java, "TransferSwitch") },
+        inverted = true // Default is true (returns true when pressed)
+    )
 
     val sensor = NextColorDistanceSensor("ColorSensor")
     val positionController = PIDFController(0.01641,0.0,0.00058,0.0)
