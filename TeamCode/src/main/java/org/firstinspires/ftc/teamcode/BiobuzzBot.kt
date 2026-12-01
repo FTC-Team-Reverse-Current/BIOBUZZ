@@ -10,7 +10,7 @@ import dev.nextftc.robot.NextRobot
 import dev.nextftc.robot.coroutine.command
 import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain
-import org.firstinspires.ftc.teamcode.mechanisms.Flower
+import org.firstinspires.ftc.teamcode.mechanisms.Arm
 import org.firstinspires.ftc.teamcode.mechanisms.Intake
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter
 import org.firstinspires.ftc.teamcode.mechanisms.SizeState
@@ -36,7 +36,7 @@ class BiobuzzBot : NextRobot {
     val intake = Intake()
 
     val shooter = Shooter()
-    val flower = Flower()
+    val flower = Arm()
     val pedro = PedroMechanism(Constants::create)
     val transfer = Transfer()
 

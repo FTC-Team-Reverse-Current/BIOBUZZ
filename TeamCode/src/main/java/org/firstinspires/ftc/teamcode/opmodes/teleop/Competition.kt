@@ -104,17 +104,6 @@ class NewTele(
             },
         )
 
-        aux.rightStickX.isBetween(ANALOG_POS_RANGE).whileTrue(
-            robot.flower.turnFlower (
-                (-gamepad2.left_stick_x.toDouble() + 1) / 2
-            ),
-        )
-        aux.rightStickX.isBetween(ANALOG_NEG_RANGE).whileTrue(
-            robot.flower.turnFlower (
-                (gamepad2.left_stick_x.toDouble() + 1) / 2
-            ),
-        )
-
         // TODO Auto
     }
 }
