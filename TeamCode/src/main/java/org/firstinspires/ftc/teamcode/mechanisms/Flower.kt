@@ -8,8 +8,8 @@ val RIGHT_POS = doubleArrayOf(0.0, 0.25)
 
 class Flower : Mechanism {
 
-    val leftServo = NextServo("flowerLeft")
-    val rightServo = NextServo("flowerRight")
+    val leftServo = NextServo("armLeft")
+    val rightServo = NextServo("armRight")
 
     var down : Boolean = false
 

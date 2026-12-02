@@ -43,7 +43,7 @@ class BiobuzzBot : NextRobot {
     val turret = Turret { pedro.follower.pose() }
 //    val d = NextMecanum(hardwareMap,Constants.drivetrainConfig)
 
-    override val mechanisms: Set<Mechanism> = setOf(drivetrain, intake, shooter, turret, flower, pedro, transfer)
+    override val mechanisms: Set<Mechanism> = setOf(drivetrain, intake, shooter, turret, /*flower,*/ pedro, transfer)
 
 
 

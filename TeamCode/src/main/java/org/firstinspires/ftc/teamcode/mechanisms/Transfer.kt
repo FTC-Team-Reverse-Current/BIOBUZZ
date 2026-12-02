@@ -92,28 +92,16 @@ class Transfer : Mechanism {
         packet.put("Sensor Saturation", sensor.saturation)
         packet.put("Sensor Value", sensor.value)
         packet.put("Color Detected", sensor.color)
+        packet.put("Magnet Active?", transferSwitch.isTriggered)
         if (sensor.isColor(yellow)||sensor.isColor(red)||sensor.isColor(blue)) {
             packet.put("Is Turning?", "Yup!")
-            turnTransfer().schedule()
+            magneticTurnTransfer().schedule()
         } else {
             packet.put("Is Turning?", "Nope!")
         }
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
 
-//    override val defaultCommand: Command = coroutine {
-//        val packet = TelemetryPacket()
-//        sensor.update()
-//        packet.put("Sensor Hue", sensor.hue)
-//        packet.put("Sensor Saturation", sensor.saturation)
-//        packet.put("Sensor Value", sensor.value)
-//        packet.put("Color Detected", sensor.color)
-//        if (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue) && index[4]=="") {
-//            index.shiftRight(1, "")
-//            await(turnTransfer())
-//            index[0] = sensor.color.toString()
-//        }
-//    }
 
     fun turnTransfer() = coroutine {
         desiredPosition += (530/4)
@@ -139,6 +127,7 @@ class Transfer : Mechanism {
     }
 
     fun magneticTurnTransfer() = coroutine {
+        val packet = TelemetryPacket()
         var desiredFinalState = 0.0
         transferMotor.throttle = 0.5
         while (desiredFinalState == 0.0) {
@@ -154,6 +143,7 @@ class Transfer : Mechanism {
 
             transferMotor.throttle = -output
         }
+        FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
 
     fun transferShoot() = infinite {
