@@ -82,11 +82,8 @@ class Turret : Mechanism {
         if (closest == null) return@infinite
 
         val dx = closest.pos.x() - pose.x()
+        val dy = closest.pos.y() - pose.y()
 
-        // Make it negative because Pedro makes left positive and right negative
-        val dy = (closest.pos.y() - pose.y())
-
-        // Remember X and Y are flipped, so you need to swap them
         val fieldRelativeAngle = atan2(dy, dx)
         packet.put("Field Relative Angle", fieldRelativeAngle)
 
@@ -97,34 +94,27 @@ class Turret : Mechanism {
         packet.put("Robot Relative Angle", robotRelativeAngle)
 
         val wrapped = atan2(sin(robotRelativeAngle), cos(robotRelativeAngle))
+        packet.put("Target Angle Radians", wrapped)
 
-        // In the case that robotRelative is negative you need to convert it
-        val positiveRobotRadians = if (wrapped < 0.0) (wrapped + (2.0 * PI)) else wrapped
-        packet.put("Positive Robot Radians", positiveRobotRadians)
+        val desiredTicks = (wrapped / (2.0 * PI)) * 3180.0
+        packet.put("Desired Ticks", desiredTicks)
 
-        // Then convert it to revolutions so we can convert it to ticks
-        val positiveRobotTicks = (positiveRobotRadians / (2.0 * PI)) * 3180.0
-        packet.put("Positive Robot Ticks", positiveRobotTicks)
-
-        // Don't use built-in PID controller
         this.controller.setOutputBounds(-0.5, 0.5)
 
-        var currentPos = turretMotor.encoderPosition.into(Rotations) * 3180.0
+        val currentPos = turretMotor.encoderPosition.into(Rotations) * 3180.0
+        packet.put("Current Pos", currentPos)
 
-        var error = positiveRobotTicks - currentPos
+        val error = desiredTicks - currentPos
         packet.put("Error", error)
 
-        var output = this.controller.calculate(
-            positiveRobotTicks,
+        val output = this.controller.calculate(
+            desiredTicks,
             currentPos
         )
 
         turretMotor.throttle = -output
         packet.put("Output", output)
-
         packet.put("Closest Hive", closest.name)
-        packet.put("Desired Ticks", positiveRobotTicks)
-        packet.put("Current Pos", currentPos)
 
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }.setEnd { turretMotor.throttle = 0.0 }.setInterruptedBehavior(InterruptedBehavior.END)
@@ -141,8 +131,8 @@ class Turret : Mechanism {
 
     fun turretGoto(position: Double) = infinite {
         val packet = TelemetryPacket()
-        val desiredTicks = (position / 360.0) * 560.0
-        val currentTicks = turretMotor.encoderPosition.into(Rotations) * 560.0
+        val desiredTicks = (position / 360.0) * 3180.0
+        val currentTicks = turretMotor.encoderPosition.into(Rotations) * 3180.0
 
         controller.setOutputBounds(-1.0, 1.0)
 
@@ -152,6 +142,9 @@ class Turret : Mechanism {
         if (abs(desiredTicks - currentTicks) > 10.0) {
             val output = controller.calculate(desiredTicks, currentTicks)
             packet.put("Output", output)
+            turretMotor.throttle = output
+        } else {
+            turretMotor.throttle = 0.0
         }
     }.setEnd { turretMotor.throttle = 0.0 }.setInterruptedBehavior(InterruptedBehavior.END)
 }

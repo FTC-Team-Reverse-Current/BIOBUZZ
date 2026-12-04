@@ -19,15 +19,6 @@ import dev.nextftc.units.measuretypes.Distance
 import dev.nextftc.units.rotationsPerMinute
 import kotlin.math.abs
 
-enum class HivePositiones(
-    var pos: Pose
-) {
-    RED_BOTTOM(Pose(58.0, 58.0)),
-    RED_TOP(Pose(58.0, 83.0)),
-    BLUE_BOTTOM(Pose(83.0, 58.0)),
-    BLUE_TOP(Pose(83.0, 83.0)),
-}
-
 @Config
 object ShooterPIDConfig {
     @JvmField var kP = 0.00025
