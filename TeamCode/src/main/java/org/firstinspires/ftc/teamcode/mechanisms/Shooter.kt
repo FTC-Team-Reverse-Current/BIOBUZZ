@@ -16,15 +16,47 @@ import dev.nextftc.units.Rotations
 import dev.nextftc.units.measuretypes.Distance
 import dev.nextftc.units.rotationsPerMinute
 import kotlin.math.abs
-
-enum class HivePositiones(
+import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.commands.Commands.infinite
+import kotlin.math.hypot
+import kotlin.math.pow
+class shooterRegression(val distanceFromHub: Double) {
+    var rpmNeeded: Int = (   (0.00666667 * distanceFromHub.pow(4.0)) - (0.83333 * distanceFromHub.pow(3.0)) + (36.3333 * distanceFromHub.pow(2.0)) - (656.666667 * distanceFromHub.pow(1.0)) + 7675  ).toInt()//do the mathy maths here for the regression
+}
+enum class HivePos(
     var pos: Pose
 ) {
-    RED_BOTTOM(Pose(58.0, 58.0)),
-    RED_TOP(Pose(58.0, 83.0)),
-    BLUE_BOTTOM(Pose(83.0, 58.0)),
-    BLUE_TOP(Pose(83.0, 83.0)),
+    RED_LEFT_POS(Pose(58.0, 85.0)),
+    RED_RIGHT_POS(Pose(84.0, 85.0)),
+    BLUE_LEFT_POS(Pose(58.0, 58.0)),
+    BLUE_RIGHT_POS(Pose(84.0, 58.0)),
 }
+
+class Shooterpos(private val follower: () -> Pose) {
+
+    val defaultCommand: Command = infinite {
+        val pose = follower()
+        var closest = Pair(Pose(0.0, 0.0), Double.POSITIVE_INFINITY)
+        for (hive in HivePos.entries) {
+            val dist = pose.distance(hive.pos)
+            if (dist < closest.second) {
+                closest = Pair(hive.pos, dist)
+            }
+        }
+
+        val dx = closest.first.x() - pose.x()
+        val dy = closest.first.y() - pose.y()
+
+
+        fun main() {
+            HivePos.RED_RIGHT_POS.pos
+            val distance = hypot(dx, dy).toInt()
+            val mathcalculate = shooterRegression((distance).toDouble())
+            val rpmneededval = mathcalculate.rpmNeeded
+        }
+    }
+}
+
 class Shooter : Mechanism {
     val shooterMotor = NextMotor("ShooterMotor", Rotations.of(1/28.0))
     val shooterController = PIDFController(0.02876, 0.0, 0.00077, 0.000642)
