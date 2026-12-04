@@ -28,6 +28,8 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 const val POLLEN_SERVO_POS = 0.0
@@ -82,10 +84,10 @@ class Turret : Mechanism {
         val dx = closest.pos.x() - pose.x()
 
         // Make it negative because Pedro makes left positive and right negative
-        val dy = -(closest.pos.y() - pose.y())
+        val dy = (closest.pos.y() - pose.y())
 
         // Remember X and Y are flipped, so you need to swap them
-        val fieldRelativeAngle = atan2(-dx, dy)
+        val fieldRelativeAngle = atan2(dy, dx)
         packet.put("Field Relative Angle", fieldRelativeAngle)
 
         val heading = pose.heading()
@@ -94,8 +96,10 @@ class Turret : Mechanism {
         val robotRelativeAngle = fieldRelativeAngle - heading
         packet.put("Robot Relative Angle", robotRelativeAngle)
 
+        val wrapped = atan2(sin(robotRelativeAngle), cos(robotRelativeAngle))
+
         // In the case that robotRelative is negative you need to convert it
-        val positiveRobotRadians = if (robotRelativeAngle < 0.0) (robotRelativeAngle + (2.0 * PI)) else robotRelativeAngle
+        val positiveRobotRadians = if (wrapped < 0.0) (wrapped + (2.0 * PI)) else wrapped
         packet.put("Positive Robot Radians", positiveRobotRadians)
 
         // Then convert it to revolutions so we can convert it to ticks
