@@ -35,7 +35,7 @@ class BiobuzzBot : NextRobot {
     val drivetrain = Drivetrain()
     val intake = Intake()
 
-    val shooter = Shooter{pedro.follower.pose()}
+    val shooter = Shooter()
     val flower = Flower()
     val pedro = PedroMechanism(Constants::create)
     val transfer = Transfer()
@@ -74,13 +74,6 @@ class BiobuzzBot : NextRobot {
         waitUntil { abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM() ) <= 50 }
         await(transfer.transferShoot())
     }.setInterruptedBehavior(InterruptedBehavior.END)
-
-    fun pulseShoot() = command {
-        fork(shooter.pidShoot())
-        if ( abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM() ) <= 50) {
-            await(transfer.turnTransfer())
-        }
-    }
 
     fun resetPos() = command {
         pedro.follower.setPose(DEFAULT_POS)

@@ -9,9 +9,11 @@ import dev.nextftc.units.measuretypes.AngularVelocity
 import dev.nextftc.units.volts
 import com.aaravdhawan25.pidautotuner.PIDFController;
 import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.config.Config
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.pedropathing.math.Pose
 import dev.nextftc.control.feedback.PIDController
+import dev.nextftc.control.filters.EMAFilter
 import dev.nextftc.units.Rotations
 import dev.nextftc.units.measuretypes.Distance
 import dev.nextftc.units.rotationsPerMinute
@@ -25,10 +27,23 @@ enum class HivePositiones(
     BLUE_BOTTOM(Pose(83.0, 58.0)),
     BLUE_TOP(Pose(83.0, 83.0)),
 }
+
+@Config
+object ShooterPIDConfig {
+    @JvmField var kP = 0.00025
+    @JvmField var kI = 0.0
+    @JvmField var kD = 0.0
+    @JvmField var kF = 0.000491
+}
+
 class Shooter : Mechanism {
     val shooterMotor = NextMotor("ShooterMotor", Rotations.of(1/28.0))
-    val shooterController = PIDFController(0.02037, 0.0, 0.00090, 0.000661)
+
+    val shooterController = PIDFController(ShooterPIDConfig.kP, ShooterPIDConfig.kI,
+        ShooterPIDConfig.kD, ShooterPIDConfig.kF)
     var rpm = 3500;
+
+    @Volatile var pidEnabled = false
     val getRPM = { rpm }
 
     constructor() {
@@ -53,7 +68,7 @@ class Shooter : Mechanism {
 
     fun pidShoot() = infinite {
         val velocity = abs(shooterMotor.encoderVelocity.into(RotationsPerMinute))
-
+        shooterController.setPID(ShooterPIDConfig.kP, ShooterPIDConfig.kI, ShooterPIDConfig.kP)
         val power = shooterController.calculate(velocity, getRPM().toDouble())
         shooterMotor.throttle = power
     }.setEnd { shooterMotor.throttle = 0.0 }
@@ -66,19 +81,7 @@ class Shooter : Mechanism {
         infinite {
             shooterMotor.throttle = throttle
         }
-    fun getDistance() = instant {
-        val pose = follower()
-        var closest = Pair(Pose(0.0, 0.0), Double.POSITIVE_INFINITY)
-        var truedist = 0.0
-        for (hive in HivePositions.entries) {
-            val dist = pose.distance(hive.pos)
-            if (dist <= truedist) {
-                truedist = dist
-            }
-        }
-    fun getRPM(distance: Double){
-        rpm = distance*2
-    }
+
     fun increaseRPM() = instant{
         rpm += 25
     }
@@ -86,4 +89,4 @@ class Shooter : Mechanism {
     fun decreaseRPM() = instant{
         rpm -= 25
     }
-}}
+}

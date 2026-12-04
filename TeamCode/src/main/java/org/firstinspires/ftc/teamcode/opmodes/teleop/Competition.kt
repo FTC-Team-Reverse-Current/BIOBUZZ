@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
 import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.canvas.Canvas
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.pedropathing.follower.ManualDrive
 import com.pedropathing.ivy.commands.Commands.waitMs
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver
 import dev.nextftc.robot.Telemetry
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
@@ -12,7 +12,11 @@ import dev.nextftc.robot.triggers.CommandGamepad
 import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.OpModeStorage
+import org.firstinspires.ftc.teamcode.commands.pulseShoot
 import org.firstinspires.ftc.teamcode.mechanisms.SizeState
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 const val MIN_TRIGGER = 0.1
 const val INTAKE_VOLTAGE = 6.0
@@ -36,24 +40,23 @@ class NewTele(
                 .into(RotationsPerMinute)
                 .toString(),
         )
-        Telemetry.log(
-            "Robot Pos X:",
-            robot.pedro.follower.pose().x()
-        )
-        Telemetry.log(
-            "Robot Pos Y:",
-            robot.pedro.follower.pose().y()
-        )
-        Telemetry.log(
-            "Robot Pos Heading:",
-            robot.pedro.follower.pose().heading()
-        )
-        Telemetry.log(
-            "Servo Pos:",
-            robot.turret.turretMotor.absoluteEncoderPosition
-        )
+
+        val x: Double = robot.pedro.follower.pose().x() - 72.0
+        val y: Double = 72 - robot.pedro.follower.pose().y()
+        val heading: Double = robot.pedro.follower.pose().heading() - PI / 2
+
 
         val packet = TelemetryPacket()
+        val fieldOverlay: Canvas = packet.fieldOverlay()
+
+        fieldOverlay.setStroke("#3F51B5")
+        fieldOverlay.setStrokeWidth(1)
+        fieldOverlay.strokeCircle(x, y, 9.0)
+
+        val arrowX: Double = x + 9.0 * cos(heading)
+        val arrowY: Double = y + 9.0 * sin(heading)
+        fieldOverlay.strokeLine(x, y, arrowX, arrowY)
+
         val currentPose = robot.pedro.follower.pose()
         packet.put("Pose x", (currentPose.x() - 72))
         packet.put("Pose y", (72 - currentPose.y()))
@@ -88,7 +91,7 @@ class NewTele(
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
 
-        aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.pulseShoot()).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
+        aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter)).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
         aux.b.onTrue(robot.transfer.turnTransfer())
         aux.y.onTrue(robot.transfer.dumpSingle())
         aux.a.whileTrue(robot.turret.autoAim())
