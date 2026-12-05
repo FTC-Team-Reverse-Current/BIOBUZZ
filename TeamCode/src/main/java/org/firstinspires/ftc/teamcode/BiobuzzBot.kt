@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Flower
 import org.firstinspires.ftc.teamcode.mechanisms.Intake
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter
 import org.firstinspires.ftc.teamcode.mechanisms.SizeState
+import org.firstinspires.ftc.teamcode.mechanisms.Sizer
 import org.firstinspires.ftc.teamcode.mechanisms.Transfer
 import org.firstinspires.ftc.teamcode.mechanisms.Turret
 import org.firstinspires.ftc.teamcode.pedro.Constants
@@ -35,15 +36,15 @@ class BiobuzzBot : NextRobot {
     val drivetrain = Drivetrain()
     val intake = Intake()
 
-    val shooter = Shooter()
+    val shooter = Shooter { pedro.follower.pose() }
     val flower = Flower()
     val pedro = PedroMechanism(Constants::create)
     val transfer = Transfer()
+    val sizer = Sizer()
 
     val turret = Turret { pedro.follower.pose() }
-//    val d = NextMecanum(hardwareMap,Constants.drivetrainConfig)
 
-    override val mechanisms: Set<Mechanism> = setOf(drivetrain, intake, shooter, turret, flower, pedro, transfer)
+    override val mechanisms: Set<Mechanism> = setOf(drivetrain, intake, shooter, turret, flower, pedro, transfer, sizer)
 
 
 
@@ -68,12 +69,6 @@ class BiobuzzBot : NextRobot {
         command {
             await(drivetrain.moveForward(AUTO_THROTTLE).raceWith(waitMs(seconds * SECONDS_TO_MS)))
         }
-
-    fun shoot() = command {
-        fork(shooter.pidShoot())
-        waitUntil { abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM() ) <= 50 }
-        await(transfer.transferShoot())
-    }.setInterruptedBehavior(InterruptedBehavior.END)
 
     fun resetPos() = command {
         pedro.follower.setPose(DEFAULT_POS)

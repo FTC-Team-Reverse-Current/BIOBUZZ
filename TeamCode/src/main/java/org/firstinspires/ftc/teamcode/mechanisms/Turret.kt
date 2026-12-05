@@ -32,8 +32,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-const val POLLEN_SERVO_POS = 0.0
-const val NECTAR_SERVO_POS = 0.667
 const val CACHE_TOLERANCE = 0.0005
 const val TURN_INPUT_COEF = 0.01
 val TURRET_ROTATION_RANGE = 0.2..0.8
@@ -50,17 +48,8 @@ enum class HivePositions(
     BLUE_TOP(Pose(83.0, 83.0)),
 }
 
-enum class SizeState(
-    var rpm: Double,
-    var position: Double,
-) {
-    POLLEN(Shooter.pollenShootRPM, POLLEN_SERVO_POS),
-    NECTAR(Shooter.nectarShootRPM, NECTAR_SERVO_POS),
-}
-
 class Turret : Mechanism {
     val turretMotor = NextMotor("TurretMotor", (360.0/3180.0).degrees, cacheTolerance = 0.001)
-    val sizeServo = NextServo("BackServo")
 
     val controller = PIDFController(0.01674, 0.0, 0.00059, 0.0)
 
@@ -70,8 +59,6 @@ class Turret : Mechanism {
         this.poseFunction = poseFunction
         turretMotor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
     }
-
-    var sizeState: SizeState = SizeState.POLLEN
 
     fun autoAim() = infinite {
         val packet = TelemetryPacket()
@@ -118,12 +105,6 @@ class Turret : Mechanism {
 
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }.setEnd { turretMotor.throttle = 0.0 }.setInterruptedBehavior(InterruptedBehavior.END)
-
-    fun setSizeState(state: SizeState) =
-        instant {
-            sizeState = state
-            sizeServo.position = state.position
-        }
 
     fun turnTurret(turnSpeed: () -> Double) = infinite {
         this.turretMotor.throttle = turnSpeed() / 2.0
