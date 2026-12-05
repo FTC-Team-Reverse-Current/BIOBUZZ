@@ -9,10 +9,12 @@ import dev.nextftc.robot.Telemetry
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
+import dev.nextftc.units.Rotations
 import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
+import org.firstinspires.ftc.teamcode.commands.safeIntake
 import org.firstinspires.ftc.teamcode.mechanisms.SizeState
 import kotlin.math.PI
 import kotlin.math.cos
@@ -85,19 +87,21 @@ class NewTele(
         val driver = CommandGamepad(gamepad1)
         val aux = CommandGamepad(gamepad2)
 
-        robot.turret.setSizeState(SizeState.POLLEN)
+        robot.sizer.setSizeState(SizeState.POLLEN)
 
-        driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(INTAKE_VOLTAGE))
+        robot.transfer.desiredPosition = robot.transfer.transferMotor.encoderPosition.into(Rotations) * 530
+
+        driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(6.0))
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
 
-        aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter)).onFalse(waitMs(800.0).then(robot.transfer.next90increment()))
+        aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter, robot.sizer)).onFalse(robot.transfer.disableShooter())
         aux.b.onTrue(robot.transfer.turnTransfer())
         aux.y.onTrue(robot.transfer.dumpSingle())
         aux.a.whileTrue(robot.turret.autoAim())
 
-        aux.dpadLeft.onTrue(robot.turret.setSizeState(SizeState.NECTAR))
-        aux.dpadRight.onTrue(robot.turret.setSizeState(SizeState.POLLEN))
+        aux.dpadLeft.onTrue(robot.sizer.setSizeState(SizeState.NECTAR))
+        aux.dpadRight.onTrue(robot.sizer.setSizeState(SizeState.POLLEN))
         aux.dpadUp.onTrue(robot.shooter.increaseRPM())
         aux.dpadDown.onTrue(robot.shooter.decreaseRPM())
 

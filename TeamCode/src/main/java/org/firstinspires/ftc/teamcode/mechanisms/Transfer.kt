@@ -55,34 +55,46 @@ class Transfer : Mechanism {
     )
 
     val sensor = NextColorDistanceSensor("ColorSensor")
-    val positionController = PIDFController(0.01641,0.0,0.00058,0.0)
+    val positionController = PIDFController(0.01641, 0.0, 0.00058, 0.0)
     var desiredPosition = 0.0
     var turning: Boolean = false
-    val index = Array(5) { i -> ""}
+    var detecting = true
 
+    @Volatile
+    var shooting = false
+        set(value) {
+            field = value
+            if (value) {
+                positionController.setOutputBounds(-1.0, 1.0)
+            } else {
+                positionController.setOutputBounds(-0.6, 0.6)
+            }
+        }
+
+    // 0 -> Pollen, 1 -> Nectar
+    val indexer = mutableListOf<Int>()
 
     constructor() {
         transferMotor.direction = NextMotor.Direction.REVERSE
         transferMotor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
-        positionController.setOutputBounds(-0.3, 0.3);
+        positionController.setOutputBounds(-0.4, 0.4)
     }
 
     override fun periodic() {
         val packet = TelemetryPacket()
         packet.put("Turning", turning)
+        packet.put("Shooting Mode", shooting)
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
         super.periodic()
     }
 
+    fun disableShooter() = instant {
+        shooting = false
+    }
 
-    val balls = mutableListOf(BallState.YELLOW, BallState.YELLOW, BallState.YELLOW, BallState.YELLOW)
-
-    fun <T> Array<T>.shiftRight(positions: Int, fillValue: T) {
-        if (isEmpty() || positions <= 0) return
-        val shift = positions.coerceAtMost(size)
-
-        copyInto(destination = this, destinationOffset = shift, startIndex = 0, endIndex = size - shift)
-        fill(fillValue, fromIndex = 0, toIndex = shift)
+    fun isAtTarget(toleranceTicks: Double = 6.0): Boolean {
+        val currentTicks = transferMotor.encoderPosition.into(Rotations) * 530.0
+        return abs(currentTicks - desiredPosition) <= toleranceTicks
     }
 
     override val defaultCommand: Command = infinite {
@@ -92,57 +104,53 @@ class Transfer : Mechanism {
         packet.put("Sensor Saturation", sensor.saturation)
         packet.put("Sensor Value", sensor.value)
         packet.put("Color Detected", sensor.color)
-        if (sensor.isColor(yellow)||sensor.isColor(red)||sensor.isColor(blue)) {
+
+        if (!shooting && detecting && (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue))) {
+            detecting = false
             packet.put("Is Turning?", "Yup!")
+            if (sensor.isColor(yellow)) indexer.add(0) else indexer.add(1)
             turnTransfer().schedule()
         } else {
             packet.put("Is Turning?", "Nope!")
         }
+
+        val currentTicks = transferMotor.encoderPosition.into(Rotations) * 530.0
+        val error = desiredPosition - currentTicks
+
+        if (abs(error) >= 2.0) {
+            val output: Double = positionController.calculate(
+                desiredPosition, currentTicks
+            )
+            transferMotor.throttle = -output
+            turning = true
+        } else {
+            transferMotor.throttle = 0.0
+            turning = false
+            if (!shooting) {
+                detecting = true
+            }
+        }
+
+        packet.put("TransferPositionTick", currentTicks)
+        packet.put("TransferDesiredTick", desiredPosition)
+        packet.put("TransferThrottle", transferMotor.throttle)
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
 
-//    override val defaultCommand: Command = coroutine {
-//        val packet = TelemetryPacket()
-//        sensor.update()
-//        packet.put("Sensor Hue", sensor.hue)
-//        packet.put("Sensor Saturation", sensor.saturation)
-//        packet.put("Sensor Value", sensor.value)
-//        packet.put("Color Detected", sensor.color)
-//        if (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue) && index[4]=="") {
-//            index.shiftRight(1, "")
-//            await(turnTransfer())
-//            index[0] = sensor.color.toString()
-//        }
-//    }
+    fun turnTransfer() = instant {
+        desiredPosition += (530.0 / 4.0)
+    }
 
-    fun turnTransfer() = coroutine {
-        desiredPosition += (530/4)
-
-
-        while (abs((transferMotor.encoderPosition.magnitude * 530) - desiredPosition) >= 2) {
-            val packet = TelemetryPacket()
-            val output: Double = positionController.calculate(
-                desiredPosition, transferMotor.encoderPosition.into(Rotations) * 530
-            );
-
-            transferMotor.throttle = -output
-
-            packet.put("TransferPositionTick", transferMotor.encoderPosition.into(Rotations) * 530)
-            packet.put("TransferThrottle", transferMotor.throttle)
-            packet.put("TransferOutput", output)
-            packet.put("TransferDistanceFromDesired", abs(transferMotor.encoderPosition.magnitude * 530) - desiredPosition)
-            FtcDashboard.getInstance().sendTelemetryPacket(packet)
-
-            yield()
-        }
-        transferMotor.throttle = 0.0;
+    fun dumpSingle() = coroutine {
+        desiredPosition -= (530/2)
     }
 
     fun magneticTurnTransfer() = coroutine {
         var desiredFinalState = 0.0
+        val initialPosition = transferMotor.encoderPosition.into(Rotations) * 530
         transferMotor.throttle = 0.5
         while (desiredFinalState == 0.0) {
-            if (transferSwitch.isTriggered) {
+            if (transferSwitch.isTriggered and (abs(transferMotor.encoderPosition.into(Rotations) * 530) - initialPosition >= 50)) {
                 desiredFinalState = transferMotor.encoderPosition.into(Rotations) * 530
             }
         }
@@ -154,21 +162,5 @@ class Transfer : Mechanism {
 
             transferMotor.throttle = -output
         }
-    }
-
-    fun transferShoot() = infinite {
-        transferMotor.voltage = 11.0.volts;
-    }.setEnd {
-        transferMotor.throttle = 0.0;
-    }
-
-    fun dumpSingle() = coroutine {
-        desiredPosition -= (530/2)
-        await(turnTransfer())
-    }
-
-    fun next90increment() = coroutine {
-        desiredPosition = floor(((transferMotor.encoderPosition.into(Rotations) * 530) / (530/4)) )* (530/4)
-        await(turnTransfer())
     }
 }
