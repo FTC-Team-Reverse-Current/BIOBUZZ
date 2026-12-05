@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Transfer
 import kotlin.math.abs
 
 fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
-    fork(shooter.pidShoot())
+    fork(shooter.pidRegressionShoot())
     transfer.shooting = true
 
     try {

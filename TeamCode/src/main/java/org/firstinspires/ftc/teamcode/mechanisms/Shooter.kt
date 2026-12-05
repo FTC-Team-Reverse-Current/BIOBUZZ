@@ -22,10 +22,10 @@ import kotlin.math.pow
 
 @Config
 object ShooterPIDConfig {
-    @JvmField var kP = 0.02391
+    @JvmField var kP = 0.015
     @JvmField var kI = 0.0
-    @JvmField var kD = 0.00099
-    @JvmField var kF = 0.000463
+    @JvmField var kD = 0.0
+    @JvmField var kF = 0.0
 }
 
 class Shooter : Mechanism {
@@ -73,6 +73,7 @@ class Shooter : Mechanism {
     }.setEnd { shooterMotor.throttle = 0.0 }
 
     fun pidRegressionShoot() = infinite {
+        val packet = TelemetryPacket()
         val pose = poseFunction()
         val closest = HivePositions.entries.minByOrNull { pose.distance(it.pos) }
 
@@ -84,6 +85,7 @@ class Shooter : Mechanism {
         val desiredRPM = 0.233333 * distance.pow(3) - 26.92857 * distance.pow(2) + 990.95238 * distance - 8219.28571
         val velocity = filter.calculate(abs(shooterMotor.encoderVelocity.into(RotationsPerMinute)))
         val power = shooterController.calculate(velocity, desiredRPM.coerceIn(2000.0, 4000.0))
+        packet.put("TargetRPM", desiredRPM)
         shooterMotor.throttle = power
     }.setEnd { shooterMotor.throttle = 0.0 }
 
