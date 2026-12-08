@@ -9,12 +9,12 @@ import org.firstinspires.ftc.teamcode.mechanisms.Transfer
 import kotlin.math.abs
 
 fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
-    fork(shooter.pidRegressionShoot())
+    fork(shooter.pidShoot())
     transfer.shooting = true
 
     try {
         while (true) {
-            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRegressionRPM()) >= 150) {
+            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM()) >= 150) {
                 yield()
             }
             if (transfer.indexer.isNotEmpty()) {

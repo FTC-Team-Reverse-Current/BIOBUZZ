@@ -10,8 +10,8 @@ enum class SizeState(
     var rpm: Double,
     var position: Double,
 ) {
-    POLLEN(Shooter.pollenShootRPM, POLLEN_SERVO_POS),
-    NECTAR(Shooter.nectarShootRPM, NECTAR_SERVO_POS),
+    POLLEN(0.0, POLLEN_SERVO_POS),
+    NECTAR(0.0, NECTAR_SERVO_POS),
 }
 
 class Sizer : Mechanism {

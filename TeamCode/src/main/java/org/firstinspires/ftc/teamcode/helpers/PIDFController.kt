@@ -36,18 +36,22 @@ class PIDFController {
             prevTick = tick
             prevError = err
             prevDesired = desired
+            val initialFF = 1.0.withSign(desired) * kS + desired * kV
+            return initialFF.coerceIn(min, max)
         }
 
         val dt = tick - prevTick
+        if (dt <= 0.0) {
+            val fallbackFF = 1.0.withSign(desired) * kS + desired * kV
+            return (err * kP + fallbackFF).coerceIn(min, max)
+        }
 
         integral += err * dt
 
         val derivative = (err - prevError) / dt
-
         val pidOutput = err * kP + integral * kI + derivative * kD
 
         val desiredAccel = (desired - prevDesired) / dt
-
         val ffOutput = 1.0.withSign(desired) * kS + desired * kV + desiredAccel * kA
 
         val output = pidOutput + ffOutput
@@ -72,6 +76,7 @@ class PIDFController {
         this.prevError = 0.0
         this.prevDesired = 0.0
         this.integral = 0.0
+        this.firstTick = true
     }
 
     fun setBounds(min: Double, max: Double) {

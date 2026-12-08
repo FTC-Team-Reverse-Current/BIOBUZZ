@@ -9,6 +9,7 @@ import dev.nextftc.robot.Telemetry
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
+import dev.nextftc.robot.triggers.Trigger
 import dev.nextftc.units.Rotations
 import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.BiobuzzBot
@@ -94,8 +95,10 @@ class NewTele(
         driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(6.0))
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
+        driver.b.onTrue(robot.shooter.setVoltage(9.0))
 
         aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter, robot.sizer)).onFalse(robot.transfer.disableShooter())
+        aux.leftTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shooter.pidShoot())
         aux.b.onTrue(robot.transfer.turnTransfer())
         aux.y.onTrue(robot.transfer.dumpSingle())
         aux.a.whileTrue(robot.turret.autoAim())

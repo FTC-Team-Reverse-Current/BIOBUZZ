@@ -24,12 +24,12 @@ import kotlin.math.pow
 
 @Config
 object ShooterPIDConfig {
-    @JvmField var kP = 0.015
+    @JvmField var kP = 0.03
     @JvmField var kI = 0.0
     @JvmField var kD = 0.0
-    @JvmField var kS = 0.0
-    @JvmField var kV = 0.0
-    @JvmField var kA = 0.0
+    @JvmField var kS = 0.9
+    @JvmField var kV = 0.00243
+    @JvmField var kA = 0.001
 }
 
 class Shooter : Mechanism {
@@ -41,9 +41,11 @@ class Shooter : Mechanism {
         30.0 to 3000.0,
         40.0 to 3500.0
     ))
+    val shooterFilter = EMAFilter(0.2)
 
     val shooterTimer = ElapsedTime()
-    var manualRPM = 3500;
+    var manualRPM = 3500
+    val regressionRPM = 0.0
     val getRPM = { manualRPM }
 
     var poseFunction: () -> Pose
@@ -61,7 +63,7 @@ class Shooter : Mechanism {
         shooterController.setValues(ShooterPIDConfig.kP, ShooterPIDConfig.kI, ShooterPIDConfig.kD,
             ShooterPIDConfig.kS, ShooterPIDConfig.kV, ShooterPIDConfig.kA)
 
-        packet.put("Current RPM:", shooterMotor.encoderVelocity)
+        packet.put("Current RPM:", shooterFilter.calculate(shooterMotor.encoderVelocity.into(RotationsPerMinute)))
         packet.put("Manual RPM:", getRPM())
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
@@ -93,7 +95,7 @@ class Shooter : Mechanism {
         shooterMotor.voltage = power.volts
     }.setEnd { shooterMotor.throttle = 0.0 }
 
-    fun setVoltage(voltage: Double) {
+    fun setVoltage(voltage: Double) = instant {
         shooterMotor.voltage = voltage.volts
     }
 
