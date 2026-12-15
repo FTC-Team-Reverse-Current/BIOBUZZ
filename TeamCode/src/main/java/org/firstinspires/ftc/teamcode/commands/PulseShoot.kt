@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.commands
 
+import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket
+import com.pedropathing.ivy.commands.Commands.waitMs
 import dev.nextftc.robot.coroutine.command
 import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter
@@ -14,7 +17,10 @@ fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
 
     try {
         while (true) {
-            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM()) >= 150) {
+            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()) >= 20) {
+                val packet = TelemetryPacket()
+                packet.put("Error", abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()))
+                FtcDashboard.getInstance().sendTelemetryPacket(packet)
                 yield()
             }
             if (transfer.indexer.isNotEmpty()) {
@@ -26,6 +32,7 @@ fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
             while (!transfer.isAtTarget(6.0)) {
                 yield()
             }
+            await(waitMs(500.0))
             yield()
         }
     } finally {

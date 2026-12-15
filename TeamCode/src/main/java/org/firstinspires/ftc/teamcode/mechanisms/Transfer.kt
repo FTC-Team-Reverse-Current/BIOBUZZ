@@ -1,10 +1,11 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
-import com.aaravdhawan25.pidautotuner.PIDFController
 import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.config.Config
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.pedropathing.ivy.Command
 import com.qualcomm.robotcore.hardware.DigitalChannel
+import com.qualcomm.robotcore.util.ElapsedTime
 import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.hardware.sensors.NextColorDistanceSensor
@@ -19,6 +20,7 @@ import dev.nextftc.units.Degrees
 import dev.nextftc.units.Rotations
 import dev.nextftc.units.radians
 import dev.nextftc.units.volts
+import org.firstinspires.ftc.teamcode.helpers.PIDFController
 import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.floor
@@ -46,6 +48,16 @@ enum class BallState(val color: ColorProfile) {
     YELLOW(yellow)
 }
 
+@Config
+object TransferPIDConfig {
+    @JvmField var kP = 0.03
+    @JvmField var kI = 0.001
+    @JvmField var kD = 0.0005
+    @JvmField var kS = 1.0
+    @JvmField var kV = 0.0
+    @JvmField var kA = 0.0
+}
+
 class Transfer : Mechanism {
 
     val transferMotor = NextMotor("TransferMotor", Rotations.of(1/530.0), cacheTolerance = 0.01);
@@ -55,7 +67,10 @@ class Transfer : Mechanism {
     )
 
     val sensor = NextColorDistanceSensor("ColorSensor")
-    val positionController = PIDFController(0.01641, 0.0, 0.00058, 0.0)
+    val transferController = PIDFController(TransferPIDConfig.kP, TransferPIDConfig.kI,
+        TransferPIDConfig.kD, TransferPIDConfig.kS, TransferPIDConfig.kV, TransferPIDConfig.kA)
+
+    val transferTimer = ElapsedTime()
     var desiredPosition = 0.0
     var turning: Boolean = false
     var detecting = true
@@ -65,9 +80,10 @@ class Transfer : Mechanism {
         set(value) {
             field = value
             if (value) {
-                positionController.setOutputBounds(-1.0, 1.0)
+                transferController.setBounds(-10.0, 10.0)
+                transferController
             } else {
-                positionController.setOutputBounds(-0.6, 0.6)
+                transferController.setBounds(-7.0, 7.0)
             }
         }
 
@@ -77,13 +93,14 @@ class Transfer : Mechanism {
     constructor() {
         transferMotor.direction = NextMotor.Direction.REVERSE
         transferMotor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
-        positionController.setOutputBounds(-0.4, 0.4)
     }
 
     override fun periodic() {
         val packet = TelemetryPacket()
         packet.put("Turning", turning)
         packet.put("Shooting Mode", shooting)
+        packet.put("Desired Ticks", desiredPosition)
+        packet.put("Current Position", transferMotor.encoderPosition.into(Rotations) * 530.0)
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
         super.periodic()
     }
@@ -118,13 +135,12 @@ class Transfer : Mechanism {
         val error = desiredPosition - currentTicks
 
         if (abs(error) >= 2.0) {
-            val output: Double = positionController.calculate(
-                desiredPosition, currentTicks
-            )
-            transferMotor.throttle = -output
+            val output = transferController.update(currentTicks, desiredPosition, transferTimer.seconds())
+            transferMotor.voltage = output.volts
             turning = true
         } else {
-            transferMotor.throttle = 0.0
+            transferMotor.voltage = 0.0.volts
+            transferController.reset()
             turning = false
             if (!shooting) {
                 detecting = true
@@ -145,6 +161,10 @@ class Transfer : Mechanism {
         desiredPosition -= (530/2)
     }
 
+    fun setVoltage(voltage: Double) = instant {
+        transferMotor.voltage = voltage.volts
+    }
+
     fun magneticTurnTransfer() = coroutine {
         var desiredFinalState = 0.0
         val initialPosition = transferMotor.encoderPosition.into(Rotations) * 530
@@ -156,11 +176,8 @@ class Transfer : Mechanism {
         }
 
         while (abs((transferMotor.encoderPosition.magnitude * 530) - desiredFinalState) >= 2) {
-            val output: Double = positionController.calculate(
-                desiredPosition, transferMotor.encoderPosition.into(Rotations) * 530
-            )
-
-            transferMotor.throttle = -output
+            val output = transferController.update(transferMotor.encoderPosition.into(Rotations) * 530, desiredPosition, transferTimer.seconds())
+            transferMotor.voltage = output.volts
         }
     }
 }

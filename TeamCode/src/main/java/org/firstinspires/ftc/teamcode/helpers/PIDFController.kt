@@ -31,18 +31,20 @@ class PIDFController {
     fun update(measured: Double, desired: Double, tick: Double): Double {
         val err = desired - measured
 
+        val sign = if (err != 0.0) err else desired
+
         if (firstTick) {
             firstTick = false
             prevTick = tick
             prevError = err
             prevDesired = desired
-            val initialFF = 1.0.withSign(desired) * kS + desired * kV
-            return initialFF.coerceIn(min, max)
+            val initialFF = (1.0.withSign(sign) * kS) + (desired * kV)
+            return (err * kP + initialFF).coerceIn(min, max)
         }
 
         val dt = tick - prevTick
         if (dt <= 0.0) {
-            val fallbackFF = 1.0.withSign(desired) * kS + desired * kV
+            val fallbackFF = 1.0.withSign(sign) * kS + desired * kV
             return (err * kP + fallbackFF).coerceIn(min, max)
         }
 
@@ -52,7 +54,7 @@ class PIDFController {
         val pidOutput = err * kP + integral * kI + derivative * kD
 
         val desiredAccel = (desired - prevDesired) / dt
-        val ffOutput = 1.0.withSign(desired) * kS + desired * kV + desiredAccel * kA
+        val ffOutput = 1.0.withSign(sign) * kS + desired * kV + desiredAccel * kA
 
         val output = pidOutput + ffOutput
 

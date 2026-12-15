@@ -95,7 +95,7 @@ class NewTele(
         driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(6.0))
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
-        driver.b.onTrue(robot.shooter.setVoltage(9.0))
+        driver.b.onTrue(robot.transfer.setVoltage(1.5))
 
         aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter, robot.sizer)).onFalse(robot.transfer.disableShooter())
         aux.leftTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shooter.pidShoot())
