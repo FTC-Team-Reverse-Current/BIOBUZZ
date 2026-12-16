@@ -7,48 +7,95 @@ import dev.nextftc.robot.coroutine.command
 import dev.nextftc.units.RotationsPerMinute
 import dev.nextftc.units.measuretypes.AngularVelocity
 import dev.nextftc.units.volts
-import com.aaravdhawan25.pidautotuner.PIDFController;
 import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.config.Config
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
+import com.pedropathing.math.Pose
+import com.qualcomm.robotcore.util.ElapsedTime
 import dev.nextftc.control.feedback.PIDController
+import dev.nextftc.control.filters.EMAFilter
 import dev.nextftc.units.Rotations
+import dev.nextftc.units.measuretypes.Distance
 import dev.nextftc.units.rotationsPerMinute
+import org.firstinspires.ftc.teamcode.helpers.PIDFController
+import org.firstinspires.ftc.teamcode.helpers.SegmentedRegression
 import kotlin.math.abs
+import kotlin.math.pow
+
+@Config
+object ShooterPIDConfig {
+    @JvmField var kP = 0.03
+    @JvmField var kI = 0.0
+    @JvmField var kD = 0.0
+    @JvmField var kS = 0.9
+    @JvmField var kV = 0.00243
+    @JvmField var kA = 0.001
+}
 
 class Shooter : Mechanism {
     val shooterMotor = NextMotor("ShooterMotor", Rotations.of(1/28.0))
-    val shooterController = PIDFController(0.02876, 0.0, 0.00077, 0.000642)
-    var rpm = 3500;
-    val getRPM = { rpm }
 
-    constructor() {
+    val shooterController = PIDFController(ShooterPIDConfig.kP, ShooterPIDConfig.kI,
+        ShooterPIDConfig.kD, ShooterPIDConfig.kS, ShooterPIDConfig.kV, ShooterPIDConfig.kA)
+    val shooterRegression = SegmentedRegression(arrayOf(
+        30.0 to 3000.0,
+        40.0 to 3500.0
+    ))
+    val shooterFilter = EMAFilter(0.2)
+
+    val shooterTimer = ElapsedTime()
+    var manualRPM = 3500
+    val regressionRPM = 0.0
+    val getRPM = { manualRPM }
+
+    var poseFunction: () -> Pose
+
+    constructor(poseFunction: () -> Pose) {
         shooterMotor.direction = NextMotor.Direction.FORWARD
-
-        shooterController.setOutputBounds(0.0, 1.0)
-    }
-
-    companion object {
-        var nectarShootRPM = 12.0
-        var pollenShootRPM = 12.0
+        this.poseFunction = poseFunction
+        shooterController.setBounds(0.0, 12.0)
+        shooterMotor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
+        shooterTimer.reset()
     }
 
     override fun periodic() {
         val packet = TelemetryPacket()
-        packet.put("RPM", rpm)
-        packet.put("ShooterRPM", shooterMotor.encoderVelocity.into(RotationsPerMinute))
-        packet.put("ShooterThrottle", shooterMotor.throttle)
+        shooterController.setValues(ShooterPIDConfig.kP, ShooterPIDConfig.kI, ShooterPIDConfig.kD,
+            ShooterPIDConfig.kS, ShooterPIDConfig.kV, ShooterPIDConfig.kA)
 
+        packet.put("Current RPM:", shooterFilter.calculate(shooterMotor.encoderVelocity.into(RotationsPerMinute)))
+        packet.put("Manual RPM:", getRPM())
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
     }
 
     fun pidShoot() = infinite {
         val velocity = abs(shooterMotor.encoderVelocity.into(RotationsPerMinute))
 
-        val power = shooterController.calculate(velocity, getRPM().toDouble())
-        shooterMotor.throttle = power
+        val power = shooterController.update(velocity, getRPM().toDouble(), shooterTimer.seconds())
+
+        shooterMotor.voltage = power.volts
     }.setEnd { shooterMotor.throttle = 0.0 }
 
-    fun setVoltage(voltage: Double) {
+    fun pidRegressionShoot() = infinite {
+        val packet = TelemetryPacket()
+        val pose = poseFunction()
+        val closest = HivePositions.entries.minByOrNull { pose.distance(it.pos) }
+
+        if (closest == null) return@infinite
+
+        val distance = pose.distance(closest.pos)
+
+        val velocity = abs(shooterMotor.encoderVelocity.into(RotationsPerMinute))
+
+        val regressionRPM = shooterRegression.calculate(distance)
+
+        val power = shooterController.update(velocity, regressionRPM, shooterTimer.seconds())
+        packet.put("Regression RPM", regressionRPM)
+
+        shooterMotor.voltage = power.volts
+    }.setEnd { shooterMotor.throttle = 0.0 }
+
+    fun setVoltage(voltage: Double) = instant {
         shooterMotor.voltage = voltage.volts
     }
 
@@ -58,10 +105,10 @@ class Shooter : Mechanism {
         }
 
     fun increaseRPM() = instant{
-        rpm += 50
+        manualRPM += 25
     }
 
     fun decreaseRPM() = instant{
-        rpm -= 50
+        manualRPM -= 25
     }
 }

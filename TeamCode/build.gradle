@@ -62,9 +62,13 @@ repositories {
     maven {
         url = "https://repo.dairy.foundation/snapshots"
     }
+    maven {
+        url 'https://maven.anygeneric.dev/'
+    }
 }
 
 dependencies {
+    implementation 'dev.anygeneric:blazeftc:0.1.67'
     implementation project(':FtcRobotController')
 }
 

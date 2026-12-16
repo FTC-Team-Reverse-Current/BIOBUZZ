@@ -1,0 +1,41 @@
+package org.firstinspires.ftc.teamcode.commands
+
+import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket
+import com.pedropathing.ivy.commands.Commands.waitMs
+import dev.nextftc.robot.coroutine.command
+import dev.nextftc.units.RotationsPerMinute
+import org.firstinspires.ftc.teamcode.mechanisms.Shooter
+import org.firstinspires.ftc.teamcode.mechanisms.SizeState
+import org.firstinspires.ftc.teamcode.mechanisms.Sizer
+import org.firstinspires.ftc.teamcode.mechanisms.Transfer
+import kotlin.math.abs
+
+fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
+    fork(shooter.pidShoot())
+    transfer.shooting = true
+
+    try {
+        while (true) {
+            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()) >= 20) {
+                val packet = TelemetryPacket()
+                packet.put("Error", abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()))
+                FtcDashboard.getInstance().sendTelemetryPacket(packet)
+                yield()
+            }
+            if (transfer.indexer.isNotEmpty()) {
+                val desiredState = if (transfer.indexer.first() == 0) SizeState.POLLEN else SizeState.NECTAR
+                await(sizer.setSizeState(desiredState))
+                transfer.indexer.removeAt(0)
+            }
+            await(transfer.turnTransfer())
+            while (!transfer.isAtTarget(6.0)) {
+                yield()
+            }
+            await(waitMs(500.0))
+            yield()
+        }
+    } finally {
+        transfer.shooting = false
+    }
+}.setPriority(1)
