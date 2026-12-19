@@ -1,16 +1,20 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto
+
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands
 import com.pedropathing.paths.Path
+import dev.nextftc.robot.opmode.NextAutonomous
 import dev.nextftc.robot.opmode.NextOpMode
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.INTAKE_VOLTAGE
 import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
 
-class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
+@NextAutonomous(name = "Red Shoot Collect")
+class RedShootCollect(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
 
     private val poseFactory = PoseFactory.degrees()
@@ -41,11 +45,12 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
     }
 
     fun routine() = sequential(
+        waitMs(10000.0),
         PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro),
-        pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(2000.0)),
+        pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(10000.0)),
         PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),
-        robot.intake.setVoltage(INTAKE_VOLTAGE).raceWith(waitMs(2000.0)),
-        PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro),
+        robot.intake.setVoltage(INTAKE_VOLTAGE),
+        PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro).raceWith(waitMs(2000.0)),
         robot.intake.setVoltage (0.0),
         PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
         PedroCommands.follow(robot.pedro.follower, path5()).requiring(robot.pedro),
