@@ -14,8 +14,8 @@ import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
 
 
-@NextAutonomous(name = "Close Auto")
-class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
+@NextAutonomous(name = "Move and Shoot")
+class MoveAndShoot(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
     private val poseFactory = PoseFactory.degrees()
 

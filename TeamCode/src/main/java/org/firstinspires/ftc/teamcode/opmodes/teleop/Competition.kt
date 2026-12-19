@@ -44,6 +44,11 @@ class NewTele(
                 .toString(),
         )
 
+        Telemetry.log(
+            "Manual RPM",
+            robot.shooter.getRPM()
+        )
+
         val x: Double = robot.pedro.follower.pose().x() - 72.0
         val y: Double = 72 - robot.pedro.follower.pose().y()
         val heading: Double = robot.pedro.follower.pose().heading() - PI / 2
@@ -74,7 +79,7 @@ class NewTele(
         val powers = ManualDrive.fieldCentric(
             -gamepad1.left_stick_y.toDouble(),
             -gamepad1.left_stick_x.toDouble(),
-            gamepad1.right_stick_x.toDouble(),
+            -gamepad1.right_stick_x.toDouble(),
             robot.pedro.follower.pose().heading()
         )
         ManualDrive.driveOrHold(robot.pedro.follower, powers);
@@ -117,17 +122,6 @@ class NewTele(
             robot.turret.turnTurret {
                 -gamepad2.left_stick_x.toDouble()
             },
-        )
-
-        aux.rightStickX.isBetween(ANALOG_POS_RANGE).whileTrue(
-            robot.flower.turnFlower (
-                (-gamepad2.right_stick_x.toDouble() + 1) / 2
-            ),
-        )
-        aux.rightStickX.isBetween(ANALOG_NEG_RANGE).whileTrue(
-            robot.flower.turnFlower (
-                (gamepad2.right_stick_x.toDouble() + 1) / 2
-            ),
         )
 
         // TODO Auto

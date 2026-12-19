@@ -17,22 +17,23 @@ fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
 
     try {
         while (true) {
-            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()) >= 20) {
-                val packet = TelemetryPacket()
-                packet.put("Error", abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()))
-                FtcDashboard.getInstance().sendTelemetryPacket(packet)
-                yield()
-            }
             if (transfer.indexer.isNotEmpty()) {
                 val desiredState = if (transfer.indexer.first() == 0) SizeState.POLLEN else SizeState.NECTAR
                 await(sizer.setSizeState(desiredState))
                 transfer.indexer.removeAt(0)
             }
+            while (!shooter.isAtTarget(thresholdRPM = 50.0, requiredDurationSeconds = 0.2)) {
+                val error = abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble())
+                val packet = TelemetryPacket()
+                packet.put("Error", error)
+                FtcDashboard.getInstance().sendTelemetryPacket(packet)
+                yield()
+            }
             await(transfer.turnTransfer())
             while (!transfer.isAtTarget(6.0)) {
                 yield()
             }
-            await(waitMs(500.0))
+            await(waitMs(300.0))
             yield()
         }
     } finally {
