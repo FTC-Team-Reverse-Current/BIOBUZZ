@@ -4,12 +4,15 @@ import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands
 import com.pedropathing.paths.Path
+import dev.nextftc.robot.coroutine.command
+import dev.nextftc.robot.opmode.NextAutonomous
 import dev.nextftc.robot.opmode.NextOpMode
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.INTAKE_VOLTAGE
 import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
 
+@NextAutonomous(name="Shoot Garden Collect")
 class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
 
