@@ -24,9 +24,9 @@ import kotlin.math.pow
 
 @Config
 object ShooterPIDConfig {
-    @JvmField var kP = 0.03
+    @JvmField var kP = 0.0235
     @JvmField var kI = 0.0
-    @JvmField var kD = 0.0
+    @JvmField var kD = 0.0001
     @JvmField var kS = 0.9
     @JvmField var kV = 0.00243
     @JvmField var kA = 0.001
@@ -44,6 +44,7 @@ class Shooter : Mechanism {
     val shooterFilter = EMAFilter(0.2)
 
     val shooterTimer = ElapsedTime()
+    val targetTimer = ElapsedTime()
     var manualRPM = 3500
     val regressionRPM = 0.0
     val getRPM = { manualRPM }
@@ -56,6 +57,22 @@ class Shooter : Mechanism {
         shooterController.setBounds(0.0, 12.0)
         shooterMotor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
         shooterTimer.reset()
+    }
+
+    fun isAtTarget(
+        targetRPM: Double = getRPM().toDouble(),
+        thresholdRPM: Double = 20.0,
+        requiredDurationSeconds: Double = 0.200
+    ): Boolean {
+        val currentRPM = abs(shooterMotor.encoderVelocity.into(RotationsPerMinute))
+        val error = abs(currentRPM - targetRPM)
+
+        if (error > thresholdRPM) {
+            targetTimer.reset()
+            return false
+        }
+
+        return targetTimer.seconds() >= requiredDurationSeconds
     }
 
     override fun periodic() {

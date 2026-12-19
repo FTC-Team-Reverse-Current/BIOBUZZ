@@ -17,9 +17,10 @@ fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
 
     try {
         while (true) {
-            while (abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()) >= 20) {
+            while (!shooter.isAtTarget(thresholdRPM = 50.0, requiredDurationSeconds = 0.2)) {
+                val error = abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble())
                 val packet = TelemetryPacket()
-                packet.put("Error", abs(shooter.shooterMotor.encoderVelocity.into(RotationsPerMinute) - shooter.getRPM().toDouble()))
+                packet.put("Error", error)
                 FtcDashboard.getInstance().sendTelemetryPacket(packet)
                 yield()
             }
