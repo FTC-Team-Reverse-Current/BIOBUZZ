@@ -34,7 +34,9 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
     fun routine() = sequential(
         PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro),
         pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(2000.0)),
-        PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro)
+        PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),
+
+
     )
 
     override fun start() {
