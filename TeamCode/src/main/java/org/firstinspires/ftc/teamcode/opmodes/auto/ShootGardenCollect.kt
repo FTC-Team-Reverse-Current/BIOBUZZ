@@ -1,0 +1,67 @@
+import com.pedropathing.api.Paths
+import com.pedropathing.api.PoseFactory
+import com.pedropathing.ivy.commands.Commands.waitMs
+import com.pedropathing.ivy.groups.Groups.sequential
+import com.pedropathing.ivy.pedro.PedroCommands
+import com.pedropathing.paths.Path
+import dev.nextftc.robot.opmode.NextOpMode
+import org.firstinspires.ftc.teamcode.BiobuzzBot
+import org.firstinspires.ftc.teamcode.INTAKE_VOLTAGE
+import org.firstinspires.ftc.teamcode.OpModeStorage
+import org.firstinspires.ftc.teamcode.commands.pulseShoot
+
+class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
+
+
+    private val poseFactory = PoseFactory.degrees()
+
+    private val start = poseFactory.of(34.4313, 10.8442, 90.0)
+    private val path1 = poseFactory.of(58.8442, 14.6951, 90.0)
+    private val point2Start = poseFactory.of(58.8442, 14.6951, 90.0)
+    private val point2 = poseFactory.of(35.5911, 11.0618, 180.0)
+    private val point3Start = poseFactory.of(35.5911, 11.0618, 180.0)
+    private val point3 = poseFactory.of(8.2582, 8.5791, 180.0)
+    private val point4Start = poseFactory.of(8.2582, 8.5791, 180.0)
+    private val point4 = poseFactory.of(23.0742, 10.2296, 180.0)
+    private val point5Start = poseFactory.of(23.0742, 10.2296, 180.0)
+    private val point5 = poseFactory.of(36.0271, 91.202, 180.0)
+    private val point6 = poseFactory.of(13.2759, 99.6696, 159.5857)
+
+    fun path1(): Path = Paths.line(start, path1).linear(start, path1)
+
+    fun path2(): Path = Paths.line(point2Start, point2).linear(point2Start, point2)
+
+    fun path3(): Path = Paths.line(point3Start, point3).linear(point3Start, point3)
+
+    fun path4(): Path = Paths.line(point4Start, point4).linear(point4Start, point4)
+
+    fun path5(): Path = Paths.line(point5Start, point5).linear(point5Start, point5)
+
+    fun path6(): Path = Paths.line(point5, point6).tangent()
+
+    init {
+        robot.pedro.follower.setPose(start)
+    }
+
+    fun routine() = sequential(
+        waitMs(3500.0),
+        PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro), //path1
+        pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(5000.0)), //shoot
+        PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),//path2
+        robot.intake.setVoltage(INTAKE_VOLTAGE),//start intake
+        PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro),//path3
+        robot.intake.setVoltage (0.0),//turnoff
+        PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
+        PedroCommands.follow(robot.pedro.follower, path5()).requiring(robot.pedro),
+        PedroCommands.follow(robot.pedro.follower, path6()).requiring(robot.pedro),
+
+        )
+
+    override fun start() {
+        routine().schedule()
+    }
+
+    override fun end() {
+        OpModeStorage.autonomousEndPose = robot.pedro.follower.pose()
+    }
+}
