@@ -1,15 +1,20 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto
+
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands
 import com.pedropathing.paths.Path
+import dev.nextftc.robot.coroutine.command
+import dev.nextftc.robot.opmode.NextAutonomous
 import dev.nextftc.robot.opmode.NextOpMode
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.INTAKE_VOLTAGE
 import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
 
+@NextAutonomous(name="Shoot Garden Collect")
 class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
 
@@ -48,7 +53,7 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
         PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro), //path1
         pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(5000.0)), //shoot
         PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),//path2
-        robot.intake.setVoltage(INTAKE_VOLTAGE),//start intake
+        command{fork(robot.intake.setVoltage(INTAKE_VOLTAGE))},//start intake
         PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro),//path3
         robot.intake.setVoltage (0.0),//turnoff
         PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
