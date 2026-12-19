@@ -50,9 +50,9 @@ enum class BallState(val color: ColorProfile) {
 
 @Config
 object TransferPIDConfig {
-    @JvmField var kP = 0.03
-    @JvmField var kI = 0.001
-    @JvmField var kD = 0.0005
+    @JvmField var kP = 0.04
+    @JvmField var kI = 0.000
+    @JvmField var kD = 0.0015
     @JvmField var kS = 1.0
     @JvmField var kV = 0.0
     @JvmField var kA = 0.0
@@ -80,7 +80,7 @@ class Transfer : Mechanism {
         set(value) {
             field = value
             if (value) {
-                transferController.setBounds(-10.0, 10.0)
+                transferController.setBounds(-12.0, 12.0)
                 transferController
             } else {
                 transferController.setBounds(-7.0, 7.0)

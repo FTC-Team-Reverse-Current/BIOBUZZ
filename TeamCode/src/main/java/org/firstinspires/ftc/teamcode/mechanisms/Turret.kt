@@ -108,7 +108,8 @@ class Turret : Mechanism {
 
     fun turnTurret(turnSpeed: () -> Double) = infinite {
         this.turretMotor.throttle = turnSpeed() / 2.0
-    }
+    }.setEnd { turretMotor.throttle = 0.0 }.setInterruptedBehavior(InterruptedBehavior.END)
+
 
     fun turretGoto(position: Double) = infinite {
         val packet = TelemetryPacket()

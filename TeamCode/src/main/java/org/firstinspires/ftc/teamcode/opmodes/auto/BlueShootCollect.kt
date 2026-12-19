@@ -5,12 +5,15 @@ import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands
 import com.pedropathing.paths.Path
+import dev.nextftc.robot.opmode.NextAutonomous
 import dev.nextftc.robot.opmode.NextOpMode
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.INTAKE_VOLTAGE
 import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
-class CloseAuto2(private val robot: BiobuzzBot) : NextOpMode(robot) {
+
+@NextAutonomous(name = "Blue Shoot Collect")
+class BlueShootCollect(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
     private val poseFactory = PoseFactory.degrees()
 
