@@ -13,18 +13,16 @@ import org.firstinspires.ftc.teamcode.commands.pulseShoot
 class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
 
-    private val poseFactory = PoseFactory.degrees()
+    private val poseFactory = PoseFactory.degrees().mirrorX(70.75)
 
-    private val start = poseFactory.of(34.4313, 10.8442, 90.0)
-    private val path1 = poseFactory.of(56.9481, 26.309, 90.0)
-    private val point2Start = poseFactory.of(56.9481, 26.309, 90.0)
-    private val point2 = poseFactory.of(35.5911, 11.0618, 180.0)
-    private val point3Start = poseFactory.of(35.5911, 11.0618, 180.0)
-    private val point3 = poseFactory.of(8.2582, 8.5791, 180.0)
-    private val point4Start = poseFactory.of(8.2582, 8.5791, 180.0)
-    private val point4 = poseFactory.of(36.0271, 91.202, 180.0)
-    private val point5Start = poseFactory.of(36.0271, 91.202, 0.0)
-    private val point5 = poseFactory.of(5.4543, 98.9586, 0.0)
+    private val start = poseFactory.of(107.0687, 10.8442, 90.0)
+    private val path1 = poseFactory.of(84.5519, 26.309, 90.0)
+    private val point2Start = poseFactory.of(84.5519, 26.309, 90.0)
+    private val point2 = poseFactory.of(105.9089, 11.0618, 0.0)
+    private val point3Start = poseFactory.of(105.9089, 11.0618, 0.0)
+    private val point3 = poseFactory.of(133.2418, 8.5791, 0.0)
+    private val point4 = poseFactory.of(105.4729, 91.202, 108.5771)
+    private val point5 = poseFactory.of(136.0457, 98.9586, 14.2359)
 
     fun path1(): Path = Paths.line(start, path1).linear(start, path1)
 
@@ -32,9 +30,9 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
     fun path3(): Path = Paths.line(point3Start, point3).linear(point3Start, point3)
 
-    fun path4(): Path = Paths.line(point4Start, point4).linear(point4Start, point4)
+    fun path4(): Path = Paths.line(point3, point4).tangent()
 
-    fun path5(): Path = Paths.line(point5Start, point5).linear(point5Start, point5)
+    fun path5(): Path = Paths.line(point4, point5).tangent()
 
     init {
         robot.pedro.follower.setPose(start)
@@ -50,7 +48,7 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
         PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
         PedroCommands.follow(robot.pedro.follower, path5()).requiring(robot.pedro),
 
-    )
+        )
 
     override fun start() {
         routine().schedule()
@@ -60,4 +58,3 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
         OpModeStorage.autonomousEndPose = robot.pedro.follower.pose()
     }
 }
-
