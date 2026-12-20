@@ -24,8 +24,8 @@ import kotlin.math.sin
 const val MIN_TRIGGER = 0.1
 const val INTAKE_VOLTAGE = 6.0
 
-val ANALOG_POS_RANGE = 0.1..1.0
-val ANALOG_NEG_RANGE = -1.0..-0.1
+val ANALOG_POS_RANGE = 0.3..1.0
+val ANALOG_NEG_RANGE = -1.0..-0.3
 
 const val DEFAULT_TURRET_POS = 0.5
 
@@ -99,6 +99,7 @@ class NewTele(
 
         driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(6.0))
         driver.a.onTrue(robot.flower.flip())
+        driver.a.onFalse(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
         driver.b.onTrue(robot.transfer.setVoltage(1.5))
 
