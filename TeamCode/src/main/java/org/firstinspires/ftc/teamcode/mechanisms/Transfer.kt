@@ -151,7 +151,7 @@ class Transfer : Mechanism {
         packet.put("TransferDesiredTick", desiredPosition)
         packet.put("TransferThrottle", transferMotor.throttle)
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
-    }
+    }   
 
     fun turnTransfer() = instant {
         desiredPosition += (530.0 / 4.0)
@@ -175,9 +175,10 @@ class Transfer : Mechanism {
             }
         }
 
-        while (abs((transferMotor.encoderPosition.magnitude * 530) - desiredFinalState) >= 2) {
+        while (abs((transferMotor.encoderPosition.magnitude * 530) - desiredFinalState) >= 0) {
             val output = transferController.update(transferMotor.encoderPosition.into(Rotations) * 530, desiredPosition, transferTimer.seconds())
             transferMotor.voltage = output.volts
         }
     }
+
 }
