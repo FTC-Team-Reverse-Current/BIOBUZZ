@@ -97,10 +97,10 @@ class NewTele(
 
         robot.transfer.desiredPosition = robot.transfer.transferMotor.encoderPosition.into(Rotations) * 530
 
-        driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(6.0))
+        driver.rightTrigger.isOver(MIN_TRIGGER).whileTrue(robot.intake.setVoltage(9.0))
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
-        driver.b.onTrue(robot.transfer.setVoltage(1.5))
+        driver.b.onTrue(robot.transfer.turnTransfer())
 
         aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter, robot.sizer)).onFalse(robot.transfer.disableShooter())
         aux.leftTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shooter.pidShoot())

@@ -53,7 +53,7 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
         PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro), //path1
         pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(5000.0)), //shoot
         PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),//path2
-        command{fork(robot.intake.setVoltage(INTAKE_VOLTAGE))},//start intake
+        robot.intake.setVoltage(INTAKE_VOLTAGE),
         PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro),//path3
         robot.intake.setVoltage (0.0),//turnoff
         PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
@@ -62,9 +62,9 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
         )
 
-    override fun start() {
-        routine().schedule()
-    }
+        override fun start() {
+            routine().schedule()
+        }
 
     override fun end() {
         OpModeStorage.autonomousEndPose = robot.pedro.follower.pose()
