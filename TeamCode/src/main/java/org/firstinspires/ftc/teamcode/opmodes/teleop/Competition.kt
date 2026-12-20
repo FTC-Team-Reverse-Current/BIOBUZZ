@@ -12,6 +12,7 @@ import dev.nextftc.robot.triggers.CommandGamepad
 import dev.nextftc.robot.triggers.Trigger
 import dev.nextftc.units.Rotations
 import dev.nextftc.units.RotationsPerMinute
+import dev.nextftc.units.degrees
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.OpModeStorage
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
@@ -35,6 +36,14 @@ const val SHOOTER_RPM_INCREMENT = 0.2
 class NewTele(
     val robot: BiobuzzBot,
 ) : NextOpMode(robot) {
+
+    init {
+        robot.drivetrain.apply {
+            left_stick_y = { gamepad1.left_stick_y }
+            left_stick_x = { gamepad1.left_stick_x }
+            right_stick_x = { gamepad1.right_stick_x}
+        }
+    }
 
     override fun periodic() {
         Telemetry.log(
@@ -75,15 +84,6 @@ class NewTele(
         packet.fieldOverlay().setFill("blue").fillRect(-20.0, -20.0, 40.0, 40.0);
 
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
-
-        val powers = ManualDrive.fieldCentric(
-            -gamepad1.left_stick_y.toDouble(),
-            -gamepad1.left_stick_x.toDouble(),
-            -gamepad1.right_stick_x.toDouble(),
-            robot.pedro.follower.pose().heading()
-        )
-        ManualDrive.driveOrHold(robot.pedro.follower, powers);
-        robot.pedro.follower.update()
     }
 
     override fun start() {
@@ -101,6 +101,12 @@ class NewTele(
         driver.a.onTrue(robot.flower.flip())
         driver.y.onTrue(robot.resetPos())
         driver.b.onTrue(robot.transfer.setVoltage(1.5))
+
+        driver.dpadUp.onTrue(robot.turnRobot(0.0.degrees))
+        driver.dpadLeft.onTrue(robot.turnRobot(90.0.degrees))
+        driver.dpadDown.onTrue(robot.turnRobot(180.0.degrees))
+        driver.dpadRight.onTrue(robot.turnRobot(270.0.degrees))
+
 
         aux.rightTrigger.isOver(MIN_TRIGGER).whileTrue(pulseShoot(robot.transfer, robot.shooter, robot.sizer)).onFalse(robot.transfer.disableShooter())
         aux.leftTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shooter.pidShoot())
