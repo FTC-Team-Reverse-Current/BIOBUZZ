@@ -47,15 +47,14 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
     }
 
     fun routine() = sequential(
-        waitMs(3500.0),
-        PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro), //path1
-        pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(5000.0)), //shoot
-        PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),//path2
-        robot.intake.setVoltage(INTAKE_VOLTAGE).raceWith( PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro)),//start intake
-        robot.intake.setVoltage (0.0),//turnoff
+        waitMs(5000.0),
+        PedroCommands.follow(robot.pedro.follower, path1()).requiring(robot.pedro),
+        pulseShoot(robot.transfer, robot.shooter, robot.sizer).raceWith(waitMs(10000.0)),
+        PedroCommands.follow(robot.pedro.follower, path2()).requiring(robot.pedro),
+        command{awaitAll(robot.intake.setVoltage(INTAKE_VOLTAGE),PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro))},
+        robot.intake.setVoltage (0.0),
         PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
         PedroCommands.follow(robot.pedro.follower, path5()).requiring(robot.pedro),
-        PedroCommands.follow(robot.pedro.follower, path6()).requiring(robot.pedro),
 
         )
 
