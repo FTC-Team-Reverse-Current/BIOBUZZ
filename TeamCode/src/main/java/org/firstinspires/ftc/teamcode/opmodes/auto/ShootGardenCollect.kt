@@ -1,3 +1,5 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto
+
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.commands.Commands.waitMs
@@ -14,6 +16,8 @@ import org.firstinspires.ftc.teamcode.commands.pulseShoot
 
 @NextAutonomous(name="Shoot Garden Collect")
 class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
+
+
 
 
     private val poseFactory = PoseFactory.degrees()
@@ -54,7 +58,7 @@ class CloseAuto(private val robot: BiobuzzBot) : NextOpMode(robot) {
         command{awaitAll(robot.intake.setVoltage(INTAKE_VOLTAGE).raceWith(waitMs(3000.0)),PedroCommands.follow(robot.pedro.follower, path3()).requiring(robot.pedro).raceWith(waitMs(3000.0)))},
         robot.intake.setVoltage (0.0),
         PedroCommands.follow(robot.pedro.follower, path4()).requiring(robot.pedro),
-        PedroCommands.follow(robot.pedro.follower, path5()).requiring(robot.pedro),g
+        PedroCommands.follow(robot.pedro.follower, path5()).requiring(robot.pedro),
 
         )
 
