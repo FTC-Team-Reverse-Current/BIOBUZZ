@@ -24,12 +24,12 @@ import kotlin.math.pow
 
 @Config
 object ShooterPIDConfig {
-    @JvmField var kP = 0.0235
+    @JvmField var kP = 0.05
     @JvmField var kI = 0.0
-    @JvmField var kD = 0.0001
-    @JvmField var kS = 0.9
-    @JvmField var kV = 0.00243
-    @JvmField var kA = 0.001
+    @JvmField var kD = 0.0
+    @JvmField var kS = 0.3
+    @JvmField var kV = 0.0024
+    @JvmField var kA = 0.005
 }
 
 class Shooter : Mechanism {

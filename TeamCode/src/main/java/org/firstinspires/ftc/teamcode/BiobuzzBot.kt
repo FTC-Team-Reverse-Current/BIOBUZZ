@@ -12,6 +12,7 @@ import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain
 import org.firstinspires.ftc.teamcode.mechanisms.Arm
 import org.firstinspires.ftc.teamcode.mechanisms.Intake
+import org.firstinspires.ftc.teamcode.mechanisms.Limelight
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter
 import org.firstinspires.ftc.teamcode.mechanisms.SizeState
 import org.firstinspires.ftc.teamcode.mechanisms.Sizer
@@ -35,13 +36,12 @@ class BiobuzzBot : NextRobot {
 
     val drivetrain = Drivetrain()
     val intake = Intake()
-
     val shooter = Shooter { pedro.follower.pose() }
     val flower = Arm()
     val pedro = PedroMechanism(Constants::create)
     val transfer = Transfer()
     val sizer = Sizer()
-
+    val limelight = Limelight()
     val turret = Turret { pedro.follower.pose() }
 
     override val mechanisms: Set<Mechanism> = setOf(drivetrain, intake, shooter, turret, flower, pedro, transfer, sizer)

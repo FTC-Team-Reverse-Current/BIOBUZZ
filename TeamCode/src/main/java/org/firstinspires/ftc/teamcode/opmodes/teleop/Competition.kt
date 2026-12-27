@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.canvas.Canvas
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.pedropathing.follower.ManualDrive
 import com.pedropathing.ivy.commands.Commands.waitMs
+import com.qualcomm.robotcore.util.ElapsedTime
 import dev.nextftc.robot.Telemetry
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
@@ -14,6 +15,7 @@ import dev.nextftc.units.Rotations
 import dev.nextftc.units.RotationsPerMinute
 import org.firstinspires.ftc.teamcode.BiobuzzBot
 import org.firstinspires.ftc.teamcode.OpModeStorage
+import org.firstinspires.ftc.teamcode.commands.TagAutoAim
 import org.firstinspires.ftc.teamcode.commands.pulseShoot
 import org.firstinspires.ftc.teamcode.commands.safeIntake
 import org.firstinspires.ftc.teamcode.mechanisms.SizeState
@@ -35,6 +37,8 @@ const val SHOOTER_RPM_INCREMENT = 0.2
 class NewTele(
     val robot: BiobuzzBot,
 ) : NextOpMode(robot) {
+
+    val robotTimer = ElapsedTime()
 
     override fun periodic() {
         Telemetry.log(
@@ -106,7 +110,9 @@ class NewTele(
         aux.leftTrigger.isOver(MIN_TRIGGER).whileTrue(robot.shooter.pidShoot())
         aux.b.onTrue(robot.transfer.turnTransfer())
         aux.y.onTrue(robot.transfer.dumpSingle())
-        aux.a.whileTrue(robot.turret.autoAim())
+        aux.a.whileTrue(TagAutoAim(robot.limelight, robot.turret)).whileFalse(robot.turret.setVoltage(0.0))
+        aux.x.whileTrue(robot.shooter.setVoltage(8.5))
+
 
         aux.dpadLeft.onTrue(robot.sizer.setSizeState(SizeState.NECTAR))
         aux.dpadRight.onTrue(robot.sizer.setSizeState(SizeState.POLLEN))

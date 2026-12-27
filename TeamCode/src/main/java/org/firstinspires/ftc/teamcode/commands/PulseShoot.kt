@@ -39,4 +39,4 @@ fun pulseShoot(transfer: Transfer, shooter: Shooter, sizer: Sizer) = command {
     } finally {
         transfer.shooting = false
     }
-}.setPriority(1)
+}.setPriority(1).requiring(transfer, shooter, sizer)

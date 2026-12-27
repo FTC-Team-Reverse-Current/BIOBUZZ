@@ -24,6 +24,7 @@ import dev.nextftc.units.degrees
 import dev.nextftc.units.inches
 import dev.nextftc.units.meters
 import dev.nextftc.units.unittypes.DistanceUnit
+import dev.nextftc.units.volts
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
@@ -109,6 +110,10 @@ class Turret : Mechanism {
     fun turnTurret(turnSpeed: () -> Double) = infinite {
         this.turretMotor.throttle = turnSpeed() / 2.0
     }.setEnd { turretMotor.throttle = 0.0 }.setInterruptedBehavior(InterruptedBehavior.END)
+
+    fun setVoltage(voltage: Double) = instant {
+        this.turretMotor.voltage = voltage.volts
+    }
 
 
     fun turretGoto(position: Double) = infinite {
