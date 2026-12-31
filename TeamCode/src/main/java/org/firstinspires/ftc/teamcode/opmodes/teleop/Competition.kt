@@ -80,20 +80,16 @@ class NewTele(
 
         FtcDashboard.getInstance().sendTelemetryPacket(packet)
 
-//        val powers = ManualDrive.fieldCentric(
-//            -gamepad1.left_stick_y.toDouble(),
-//            -gamepad1.left_stick_x.toDouble(),
-//            -gamepad1.right_stick_x.toDouble(),
-//            robot.pedro.follower.pose().heading()
-//        )
+        val powers = ManualDrive.fieldCentric(
+            -gamepad1.left_stick_y.toDouble(),
+            -gamepad1.left_stick_x.toDouble(),
+            -gamepad1.right_stick_x.toDouble(),
+            robot.pedro.follower.pose().heading()
+        )
 
 //        ManualDrive.driveOrHold(robot.pedro.follower, powers);
 
-        val forward = -gamepad1.left_stick_y.toDouble()
-        val lateral = -gamepad1.left_stick_x.toDouble()
-        val turn = gamepad1.right_stick_x.toDouble()
-
-        robot.pedro.follower.manual(forward, lateral, turn)
+        robot.pedro.follower.manual(powers)
         robot.pedro.follower.update()
     }
 

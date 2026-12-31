@@ -122,7 +122,7 @@ class Transfer : Mechanism {
         packet.put("Sensor Value", sensor.value)
         packet.put("Color Detected", sensor.color)
 
-        if (!shooting && detecting && (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue))) {
+        if (!shooting && detecting && (sensor.isColor(yellow) || sensor.isColor(red) || sensor.isColor(blue)) && indexer.size < 4) {
             detecting = false
             packet.put("Is Turning?", "Yup!")
             if (sensor.isColor(yellow)) indexer.add(0) else indexer.add(1)
