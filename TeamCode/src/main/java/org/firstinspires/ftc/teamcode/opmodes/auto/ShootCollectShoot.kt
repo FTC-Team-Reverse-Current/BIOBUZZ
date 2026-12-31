@@ -26,11 +26,13 @@ class CloseAuto6(private val robot: BiobuzzBot) : NextOpMode(robot) {
     private val start = poseFactory.of(34.4313, 10.8442, 90.0)
     private val path1 = poseFactory.of(58.1332, 11.1398, 90.0)
     private val point2Start = poseFactory.of(58.1332, 11.1398, 90.0)
-    private val point2 = poseFactory.of(35.5911, 11.0618, 180.0)
-    private val point3Start = poseFactory.of(35.5911, 11.0618, 180.0)
-    private val point3 = poseFactory.of(8.2582, 8.5791, 180.0)
-    private val point4Start = poseFactory.of(8.2582, 8.5791, 180.0)
+    private val point2 = poseFactory.of(35.5911, 14.3801, 180.0)
+    private val point3Start = poseFactory.of(35.5911, 14.3801, 180.0)
+    private val point3 = poseFactory.of(6.125, 7.6311, 180.0)
+    private val point4Start = poseFactory.of(6.125, 7.6311, 180.0)
     private val point4 = poseFactory.of(57.9159, 11.1777, 90.0)
+    private val point4Control1 = poseFactory.of(37.5674, 20.8576, 0.0)
+    private val point4Control2 = poseFactory.of(40.6487, 26.1906, 0.0)
     private val point5Start = poseFactory.of(57.9159, 11.1777, 90.0)
     private val point5 = poseFactory.of(12.5623, 96.6579, 0.0)
     private val point5Control1 = poseFactory.of(4.8589, 44.3224, 0.0)
@@ -42,7 +44,7 @@ class CloseAuto6(private val robot: BiobuzzBot) : NextOpMode(robot) {
 
     fun path3(): Path = Paths.line(point3Start, point3).linear(point3Start, point3)
 
-    fun path4(): Path = Paths.line(point4Start, point4).linear(point4Start, point4)
+    fun path4(): Path = Paths.curve(point4Start, point4Control1, point4Control2, point4).linear(point4Start, point4)
 
     fun path5(): Path = Paths.curve(point5Start, point5Control1, point5Control2, point5).linear(point5Start, point5)
     init {
